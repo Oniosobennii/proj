@@ -16,6 +16,7 @@ struct Word {
     int number = 0;
 };
 
+wchar_t solution[SIZE][SIZE];     // Поле с ответом
 wchar_t templateGrid[SIZE][SIZE]; // Пустой кроссворд с номерами и стрелками
 
 void initGrids() {
@@ -99,9 +100,28 @@ bool tryPlaceWord(Word& w, const vector<Word>& placedWords) {
     return false;
 }
 
+// Обновлённая функция: первая буква — номер, вторая — стрелка
+void buildTemplateGrid(const vector<Word>& words) {
+    for (const auto& w : words) {
+        if (!w.placed) continue;
 
+        wchar_t numChar = (w.number <= 9) ? (L'0' + w.number) : (L'A' + (w.number - 10));
+        wchar_t arrow = w.horizontal ? L'→' : L'↓';
+
+        templateGrid[w.row][w.col] = numChar;
+
+        if (w.text.size() >= 2) {
+            if (w.horizontal && w.col + 1 < SIZE)
+                templateGrid[w.row][w.col + 1] = arrow;
+            else if (!w.horizontal && w.row + 1 < SIZE)
+                templateGrid[w.row + 1][w.col] = arrow;
+        }
+    }
+}
 
 int main() {
+    // Включаем поддержку русского языка в консоли
+    locale::global(locale(""));
 
     initGrids();
 
